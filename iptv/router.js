@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
-import { createHealthMonitor, deduplicateChannels } from './health.js';
+import { createHealthMonitor, deduplicateChannels, probeStream } from './health.js';
 import { getRomanianChannels, ROMANIAN_PLAYLIST_URL } from './ro-import.js';
 
 const DEMO_CHANNELS = [{
@@ -154,6 +154,29 @@ export function registerIptv(app, env = process.env) {
     console.log('IPTV Romania import:', r.channels.length, 'entries, source:', r.source || 'unavailable', r.lastError || '')
   ).catch(e => console.error('IPTV Romania import error:', e.message));
 
+  // PRO TV: use the alternative public CDN endpoint only after a successful
+  // metadata-only probe. No credentials, proxy, or access-control bypass.
+  const proTvAlternate = 'https://cmero-ott-live.ssl.cdn.cra.cz/channels/cme-ro-protv/playlist/rum/live_fullhd.m3u8';
+  let proTvProbe = null;
+  let proTvProbeUntil = 0;
+  let proTvProbePending = null;
+  async function checkedProTvAlternative(channels) {
+    const matches = channels.filter(c => /^protv\.ro(?:@.*)?$/i.test(c.tvgId || '') ||
+      /^pro\s*tv(?:\s+(?:hd|fhd))?(?:\s*\(\d{3,4}[pi]\))?$/i.test(c.name || ''));
+    if (!matches.length) return [];
+    if (Date.now() >= proTvProbeUntil) {
+      if (!proTvProbePending) proTvProbePending = probeStream(proTvAlternate)
+        .catch(() => ({state:'unknown'}))
+        .then(result => {
+          proTvProbe = result;
+          proTvProbeUntil = Date.now() + 30 * 60 * 1000;
+        }).finally(() => { proTvProbePending = null; });
+      await proTvProbePending;
+    }
+    if (proTvProbe?.state !== 'live') return [];
+    return [{ ...matches[0], name:'PRO TV HD (1080p)', url:proTvAlternate }];
+  }
+
   async function combinedChannels() {
     const manual = playlistData(env).filter(c => !isDigiSport123(c));
     // Preserve the saved configurations but hide Digi Sport 1-3 in admin and players.
@@ -181,7 +204,8 @@ export function registerIptv(app, env = process.env) {
     const extra = env.IPTV_PREFER_HIGHEST_RESOLUTION === 'true'
       ? preferHigherQualityVariants(importedDistinct)
       : importedDistinct;
-    return { manual, added:added.concat(extraRadio,digiSportTest), imported, extra:deduplicateChannels(extra), all: pinFavoriteChannels(deduplicateChannels(custom.concat(extra))) };
+    const proTv = await checkedProTvAlternative(custom.concat(extra));
+    return { manual, added:added.concat(extraRadio,digiSportTest), imported, extra:deduplicateChannels(proTv.concat(extra)), all: pinFavoriteChannels(deduplicateChannels(proTv.concat(custom,extra))) };
   }
 
   function adminOnly(req,res,next) {
