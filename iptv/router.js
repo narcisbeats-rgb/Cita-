@@ -242,6 +242,8 @@ export function registerIptv(app, env = process.env) {
       url.searchParams.set('token',playlistToken);
       // SET IPTV validates the classic Xtream-style get.php URL even for M3U links.
       // Reuse our existing private playlist token; no new credentials or service needed.
+      const ssIptvUrl = new URL('/ssiptv.m3u',base);
+      ssIptvUrl.searchParams.set('token',playlistToken);
       const setIptvUrl = new URL('/get.php',base);
       setIptvUrl.searchParams.set('username','narcis');
       setIptvUrl.searchParams.set('password',playlistToken);
@@ -250,7 +252,7 @@ export function registerIptv(app, env = process.env) {
       res.json({ channels:manual, addedChannels:added, importedChannels:extra, totalChannels:all.length,
         importedSource:imported.source || ROMANIAN_PLAYLIST_URL,
         importError:imported.lastError, importedUpdatedAt:imported.refreshedAt,
-        playlistUrl:url.href, setIptvUrl:setIptvUrl.href,
+        playlistUrl:url.href, ssIptvUrl:ssIptvUrl.href, setIptvUrl:setIptvUrl.href,
         xtreamInfo: { serverUrl:base.replace(/\/$/,''),username:'narcis',password:playlistToken } });
     } catch(e) {res.status(422).json({error:e.message});}
   });
