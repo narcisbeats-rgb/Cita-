@@ -46,7 +46,7 @@ export function categoryForRomanianChannel(name, originalGroup = '') {
 
 function isExistingCoreChannel(name) {
   const s = String(name || '').normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^ro:\s*/, '').replace(/\s+/g, ' ').trim();
   return /\bdigi\s*24\b/.test(s) ||
     /^tvr(?:\b|[-.])/.test(s) ||
     /\brealitatea\s*plus\b/.test(s);
@@ -67,7 +67,7 @@ export function parseRomanianPlaylist(text, source = 'Community') {
       }
       if (comma < 0) { current = null; continue; }
       current = {
-        name: clean(line.slice(comma+1)),
+        name: clean(line.slice(comma+1)).replace(/^RO:\s*/i, ''),
         tvgId: clean(attribute(line.slice(0,comma), 'tvg-id'), 100),
         logo: allowedUrl(attribute(line.slice(0,comma), 'tvg-logo')),
         originalGroup: clean(attribute(line.slice(0,comma), 'group-title'), 100)
