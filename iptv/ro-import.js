@@ -150,7 +150,7 @@ export async function getRomanianChannels(enabled = false) {
         const channels = await download(url);
         const isProtected = name => {
           const s = String(name || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-          return /\\bpro ?tv\\b/.test(s) || /\\bantena 1\\b/.test(s);
+          return /\bpro ?tv\b/.test(s) || /\bantena 1\b/.test(s);
         };
         let preserved = [];
         for (const preserveUrl of PRESERVE_URLS) {
@@ -159,10 +159,9 @@ export async function getRomanianChannels(enabled = false) {
             if (preserved.length >= 2) break;
           } catch (e) { console.warn('IPTV preserved channels source unavailable:', String(e.message || e).slice(0,90)); }
         }
-        const replacements = REPLACEMENT_CHANNELS.map(c => ({ ...c, group:CATEGORIES.general, logo:'', source:'replacement-public' }));
-        const merged = preserved.concat(replacements, channels.filter(c => !isProtected(c.name) && !/\\bkanal d\\b|\\bprima tv\\b/i.test(c.name)));
+        const merged = preserved.concat(channels.filter(c => !isProtected(c.name)));
         const upgrades = await getQualityUpgrades(merged);
-        snapshot = { channels: upgrades.concat(merged), refreshedAt:new Date().toISOString(), lastError:'', source:url + ' + National TV + Prima TV' + (upgrades.length ? ' + carloclim-working' : '') };
+        snapshot = { channels: upgrades.concat(merged), refreshedAt:new Date().toISOString(), lastError:'', source:url + ' + preserved Pro TV + Antena 1' + (upgrades.length ? ' + carloclim-working' : '') };
         expiresAt = Date.now() + TTL_MS;
         return snapshot;
       } catch (e) {
