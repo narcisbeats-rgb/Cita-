@@ -46,10 +46,10 @@ export function categoryForRomanianChannel(name, originalGroup = '') {
 
 function isExistingCoreChannel(name) {
   const s = String(name || '').normalize('NFD')
-    .replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/\\s+/g, ' ').trim();
-  return /\\bdigi\\s*24\\b/.test(s) ||
-    /^tvr(?:\\b|[-.])/.test(s) ||
-    /\\brealitatea\\s*plus\\b/.test(s);
+    .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  return /\bdigi\s*24\b/.test(s) ||
+    /^tvr(?:\b|[-.])/.test(s) ||
+    /\brealitatea\s*plus\b/.test(s);
 }
 
 export function parseRomanianPlaylist(text, source = 'Community') {
