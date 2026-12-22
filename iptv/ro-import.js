@@ -1,6 +1,6 @@
-// Public Romanian community playlist plus the already-used core channels from Nexonic.
+// Public mixed playlist with Romanian channels from dmandache plus the already-used core channels from Nexonic.
 // Streams stay direct-to-player; this service never proxies video.
-export const ROMANIAN_PLAYLIST_URL = 'https://raw.githubusercontent.com/hmlendea/iptv-playlist/master/ro.m3u';
+export const ROMANIAN_PLAYLIST_URL = 'https://raw.githubusercontent.com/dmandache/my-iptv-playlist/master/tv.m3u';
 const EXISTING_CORE_PLAYLIST_URL = 'https://raw.githubusercontent.com/Nexonic-Technologies/nexonic-iptv/main/playlists/countries/ro.m3u';
 const TTL_MS = 30 * 60 * 1000;
 let snapshot = { channels: [], refreshedAt: null, lastError: '', source: '' };
@@ -120,7 +120,7 @@ export async function getRomanianChannels(enabled = false) {
   pending = (async () => {
     try {
       const [communityChannels, preservedCoreChannels] = await Promise.all([
-        download(ROMANIAN_PLAYLIST_URL, 'hmlendea'),
+        download(ROMANIAN_PLAYLIST_URL, 'dmandache'),
         download(EXISTING_CORE_PLAYLIST_URL, 'Nexonic (păstrate)')
       ]);
       // Do not import Digi24, TVR or Realitatea Plus from the new list:
