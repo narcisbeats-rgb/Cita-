@@ -1,20 +1,6 @@
 // Public community list. Keep streams direct-to-player: never proxy the video.
-export const ROMANIAN_PLAYLIST_URL = 'https://m3uplayerpro.com/free-streams/ro/playlist.m3u';
-const BACKUP_URL = 'https://DuckKota.github.io/iptv/playlists/country/ro.m3u';
-const PRESERVE_URLS = [
-  'https://DuckKota.github.io/iptv/playlists/country/ro.m3u',
-  'https://raw.githubusercontent.com/DanyAlma/romania-tv/main/romania.m3u'
-];
-// Alternative public endpoints for the two channels reported as failing.
-const REPLACEMENT_CHANNELS = [
-  { name: 'Kanal D', tvgId: 'KanalD.ro@SD', url: 'https://stream1.kanald.ro/iphone/live.m3u8' },
-  { name: 'Prima TV', tvgId: 'PrimaTV.ro@SD', url: 'http://89.44.231.73:7000/primatv' }
-];
-// Verified-working public-channel upgrades only; no premium Digi Sport relays.
-// The source reports resolution in the channel name; playback is still checked
-// separately by our existing health monitor.
-const QUALITY_URL = 'https://raw.githubusercontent.com/carloclim/romania-iptv-list/main/dist/romania_working.m3u';
-const FREE_HIGH_RES_IDS = new Set(['antena3cnn.ro','tvrsport.ro','tvrcultural.ro','tvrfolclor.ro']);
+// Single-source import: no channels or fallback feeds from previous playlists.
+export const ROMANIAN_PLAYLIST_URL = 'https://iptv-org.github.io/iptv/countries/ro.m3u';
 const TTL_MS = 30 * 60 * 1000;
 let snapshot = { channels: [], refreshedAt: null, lastError: '', source: '' };
 let expiresAt = 0;
@@ -116,61 +102,26 @@ async function download(url) {
   } finally { clearTimeout(timer); }
 }
 
-// Compare known broadcaster/public channels by their *declared* resolution.
-// Never overwrite existing entries or add a source merely because it says HD.
-async function getQualityUpgrades(baseChannels) {
-  try {
-    const alternatives = await download(QUALITY_URL);
-    const normId = c => String(c.tvgId || '').toLowerCase().split('@')[0];
-    const score = c => Number(String(c.name || '').match(/\((\d{3,4})p\)/i)?.[1] || 0);
-    const upgrades = [];
-    for (const candidate of alternatives) {
-      const id = normId(candidate);
-      if (!FREE_HIGH_RES_IDS.has(id) || score(candidate) < 1080) continue;
-      const previous = baseChannels.concat(upgrades).filter(c => normId(c) === id);
-      if (previous.some(c => c.url === candidate.url)) continue;
-      if (previous.length && score(candidate) <= Math.max(...previous.map(score))) continue;
-      upgrades.push({ ...candidate, source: 'carloclim-working' });
-    }
-    return upgrades;
-  } catch (error) {
-    // Keep the original, working importer unchanged if the optional feed fails.
-    console.warn('IPTV public quality upgrades unavailable:', String(error.message || error).slice(0,110));
-    return [];
-  }
-}
-
 export async function getRomanianChannels(enabled = false) {
   if (!enabled) return {channels:[], refreshedAt:null, lastError:'', source:''};
   if (pending) return pending;
   if (expiresAt > Date.now()) return snapshot;
   pending = (async () => {
-    for (const url of [ROMANIAN_PLAYLIST_URL, BACKUP_URL]) {
-      try {
-        const channels = await download(url);
-        const isProtected = name => {
-          const s = String(name || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-          return /\bpro ?tv\b/.test(s) || /\bantena 1\b/.test(s);
-        };
-        let preserved = [];
-        for (const preserveUrl of PRESERVE_URLS) {
-          try {
-            preserved = (await download(preserveUrl)).filter(c => isProtected(c.name));
-            if (preserved.length >= 2) break;
-          } catch (e) { console.warn('IPTV preserved channels source unavailable:', String(e.message || e).slice(0,90)); }
-        }
-        const merged = preserved.concat(channels.filter(c => !isProtected(c.name)));
-        const upgrades = await getQualityUpgrades(merged);
-        snapshot = { channels: upgrades.concat(merged), refreshedAt:new Date().toISOString(), lastError:'', source:url + ' + preserved Pro TV + Antena 1' + (upgrades.length ? ' + carloclim-working' : '') };
-        expiresAt = Date.now() + TTL_MS;
-        return snapshot;
-      } catch (e) {
-        snapshot.lastError = 'Nu se poate actualiza lista sursa: ' + String(e.message || e).slice(0,130);
-      }
+    try {
+      const channels = await download(ROMANIAN_PLAYLIST_URL);
+      snapshot = {
+        channels,
+        refreshedAt: new Date().toISOString(),
+        lastError: '',
+        source: ROMANIAN_PLAYLIST_URL
+      };
+      expiresAt = Date.now() + TTL_MS;
+      return snapshot;
+    } catch (e) {
+      snapshot.lastError = 'Nu se poate actualiza lista sursa: ' + String(e.message || e).slice(0,130);
+      expiresAt = Date.now() + 90_000;
+      return snapshot;
     }
-    // Keep the last successful list if the upstream stops answering.
-    expiresAt = Date.now() + 90_000;
-    return snapshot;
   })();
   try { return await pending; }
   finally { pending = null; }
