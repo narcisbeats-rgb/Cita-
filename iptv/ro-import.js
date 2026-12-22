@@ -1,5 +1,5 @@
 // Public community list. Keep streams direct-to-player: never proxy the video.
-export const ROMANIAN_PLAYLIST_URL = 'https://raw.githubusercontent.com/stefanooni-byte/Smartone-iptv/main/Romania.m3u';
+export const ROMANIAN_PLAYLIST_URL = 'https://m3uplayerpro.com/free-streams/ro/playlist.m3u';
 const BACKUP_URL = 'https://DuckKota.github.io/iptv/playlists/country/ro.m3u';
 const PRESERVE_URLS = [
   'https://DuckKota.github.io/iptv/playlists/country/ro.m3u',
