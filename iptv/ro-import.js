@@ -1,6 +1,6 @@
 // Public community list. Keep streams direct-to-player: never proxy the video.
-// Single-source import: no channels or fallback feeds from previous playlists.
-export const ROMANIAN_PLAYLIST_URL = 'https://iptv-org.github.io/iptv/countries/ro.m3u';
+// Single-source import: IPTV-Free Romanian playlist only; no previous feeds.
+export const ROMANIAN_PLAYLIST_URL = 'https://live.iptv-free.com/iptv/languages/ron.m3u';
 const TTL_MS = 30 * 60 * 1000;
 let snapshot = { channels: [], refreshedAt: null, lastError: '', source: '' };
 let expiresAt = 0;
@@ -70,7 +70,7 @@ export function parseRomanianPlaylist(text) {
           tvgId: current.tvgId,
           logo: current.logo,
           group: categoryForRomanianChannel(current.name,current.originalGroup),
-          source: 'iptv-org'
+          source: 'IPTV-Free'
         });
       }
       current = null;
