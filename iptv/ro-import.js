@@ -13,6 +13,22 @@ const SUPPLEMENTAL_CHANNELS = [
     source: 'PublicIPTV'
   },
   {
+    name: 'Taraf TV',
+    tvgId: 'TarafTV.ro',
+    logo: 'https://i.imgur.com/0iuwjbK.png',
+    url: 'https://hls02ns.antenaplay.ro/hls/taraf-tv-sd/index.m3u8',
+    group: '▪●★ Generale ★●▪',
+    source: 'FreeIPTV / AntenaPlay'
+  },
+  {
+    name: 'National TV',
+    tvgId: 'NationalTV.ro',
+    logo: '',
+    url: 'https://hls01ns.antenaplay.ro/hls/national-tv-sd/index.m3u8',
+    group: '▪●★ Generale ★●▪',
+    source: 'FreeIPTV / AntenaPlay'
+  },
+  {
     name: 'Bollywood Classic',
     tvgId: 'BollywoodClassic.ro',
     logo: '',
