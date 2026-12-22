@@ -9,7 +9,7 @@ const SUPPLEMENTAL_CHANNELS = [
     tvgId: 'KanalD.ro',
     logo: 'https://i.imgur.com/15ILp0P.png',
     url: 'https://stream1.kanald.ro/iphone/knd-live.m3u8',
-    group: CATEGORIES.general,
+    group: '▪●★ Generale ★●▪',
     source: 'PublicIPTV'
   },
   {
@@ -17,7 +17,7 @@ const SUPPLEMENTAL_CHANNELS = [
     tvgId: 'BollywoodClassic.ro',
     logo: '',
     url: 'https://hls02ns.antenaplay.ro/hls/bollywood-sd/index.m3u8',
-    group: CATEGORIES.general,
+    group: '▪●★ Generale ★●▪',
     source: 'FreeIPTV'
   }
 ];
