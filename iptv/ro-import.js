@@ -43,6 +43,11 @@ export function categoryForRomanianChannel(name, originalGroup = '') {
   return CATEGORIES.general;
 }
 
+function keepRomanianChannel(name) {
+  const s = String(name || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\s+/g,' ').trim();
+  return /\\bdigi\\s*24\\b/.test(s) || /^tvr(?:\\s|$|[-.])/.test(s) || /\\brealitatea\\s*plus\\b/.test(s);
+}
+
 export function parseRomanianPlaylist(text) {
   const rows = String(text).split(/\r?\n/);
   const output = [];
@@ -80,7 +85,7 @@ export function parseRomanianPlaylist(text) {
     }
   }
   const seen = new Set();
-  return output.filter(c => {
+  return output.filter(c => keepRomanianChannel(c.name)).filter(c => {
     const key = c.name.toLowerCase() + '\x00' + c.url;
     if (seen.has(key)) return false;
     seen.add(key);
