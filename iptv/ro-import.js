@@ -1,9 +1,14 @@
 // Public community list. Keep streams direct-to-player: never proxy the video.
-export const ROMANIAN_PLAYLIST_URL = 'https://DuckKota.github.io/iptv/playlists/country/ro.m3u';
-const BACKUP_URL = 'https://iptv-org.github.io/iptv/countries/ro.m3u';
-const PRIORITY_CHANNELS = [
-  { name: 'National TV', tvgId: 'NationalTV.ro@SD', url: 'https://hls01ns.antenaplay.ro/hls/national-tv-sd/index.m3u8' },
-  { name: 'Prima TV', tvgId: 'PrimaTV.ro@SD', url: 'https://stream1.1616.ro:1945/prima/livestream/playlist.m3u8' }
+export const ROMANIAN_PLAYLIST_URL = 'https://raw.githubusercontent.com/stefanooni-byte/Smartone-iptv/main/Romania.m3u';
+const BACKUP_URL = 'https://DuckKota.github.io/iptv/playlists/country/ro.m3u';
+const PRESERVE_URLS = [
+  'https://DuckKota.github.io/iptv/playlists/country/ro.m3u',
+  'https://raw.githubusercontent.com/DanyAlma/romania-tv/main/romania.m3u'
+];
+// Alternative public endpoints for the two channels reported as failing.
+const REPLACEMENT_CHANNELS = [
+  { name: 'Kanal D', tvgId: 'KanalD.ro@SD', url: 'https://stream1.kanald.ro/iphone/live.m3u8' },
+  { name: 'Prima TV', tvgId: 'PrimaTV.ro@SD', url: 'http://89.44.231.73:7000/primatv' }
 ];
 // Verified-working public-channel upgrades only; no premium Digi Sport relays.
 // The source reports resolution in the channel name; playback is still checked
@@ -143,8 +148,19 @@ export async function getRomanianChannels(enabled = false) {
     for (const url of [ROMANIAN_PLAYLIST_URL, BACKUP_URL]) {
       try {
         const channels = await download(url);
-        const priority = PRIORITY_CHANNELS.map(c => ({ ...c, group:CATEGORIES.general, logo:'', source:'priority-public' }));
-        const merged = priority.concat(channels);
+        const isProtected = name => {
+          const s = String(name || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+          return /\\bpro ?tv\\b/.test(s) || /\\bantena 1\\b/.test(s);
+        };
+        let preserved = [];
+        for (const preserveUrl of PRESERVE_URLS) {
+          try {
+            preserved = (await download(preserveUrl)).filter(c => isProtected(c.name));
+            if (preserved.length >= 2) break;
+          } catch (e) { console.warn('IPTV preserved channels source unavailable:', String(e.message || e).slice(0,90)); }
+        }
+        const replacements = REPLACEMENT_CHANNELS.map(c => ({ ...c, group:CATEGORIES.general, logo:'', source:'replacement-public' }));
+        const merged = preserved.concat(replacements, channels.filter(c => !isProtected(c.name) && !/\\bkanal d\\b|\\bprima tv\\b/i.test(c.name)));
         const upgrades = await getQualityUpgrades(merged);
         snapshot = { channels: upgrades.concat(merged), refreshedAt:new Date().toISOString(), lastError:'', source:url + ' + National TV + Prima TV' + (upgrades.length ? ' + carloclim-working' : '') };
         expiresAt = Date.now() + TTL_MS;
