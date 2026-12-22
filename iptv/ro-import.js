@@ -8,7 +8,7 @@ const SUPPLEMENTAL_CHANNELS = [
     name: 'Kanal D',
     tvgId: 'KanalD.ro',
     logo: 'https://i.imgur.com/15ILp0P.png',
-    url: 'https://stream1.kanald.ro/iphone/knd-live.m3u8',
+    url: 'https://stream1.kanald.ro/iphone/knd-live_low/index.m3u8',
     group: '▪●★ Generale ★●▪',
     source: 'PublicIPTV'
   },
