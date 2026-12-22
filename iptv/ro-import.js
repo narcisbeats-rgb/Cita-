@@ -1,6 +1,6 @@
 // Public community list. Keep streams direct-to-player: never proxy the video.
-// Single-source import: Dearbulut Romania country playlist only; no previous feeds.
-export const ROMANIAN_PLAYLIST_URL = 'https://dearbulut.github.io/iptv/playlists/country/ro.m3u';
+// Single-source import: Nexonic Romania playlist only; no previous feeds.
+export const ROMANIAN_PLAYLIST_URL = 'https://raw.githubusercontent.com/Nexonic-Technologies/nexonic-iptv/main/playlists/countries/ro.m3u';
 const TTL_MS = 30 * 60 * 1000;
 let snapshot = { channels: [], refreshedAt: null, lastError: '', source: '' };
 let expiresAt = 0;
@@ -31,6 +31,8 @@ function attribute(line, name) {
 }
 
 export function categoryForRomanianChannel(name, originalGroup = '') {
+  // Keep every imported channel in one simple SmartOne group.
+  return CATEGORIES.general;
   const s = (String(name) + ' ' + String(originalGroup)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   if (/(sport|arena|fotbal|football|racing|tennis|eurosport|sportiv)/.test(s)) return CATEGORIES.sport;
   if (/(cartoon|kids|copii|junior|baby|minimax|nickelodeon|disney|ducktv|boomerang)/.test(s)) return CATEGORIES.kids;
@@ -70,7 +72,7 @@ export function parseRomanianPlaylist(text) {
           tvgId: current.tvgId,
           logo: current.logo,
           group: categoryForRomanianChannel(current.name,current.originalGroup),
-          source: 'Dearbulut'
+          source: 'Nexonic'
         });
       }
       current = null;
