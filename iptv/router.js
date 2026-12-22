@@ -185,35 +185,15 @@ export function registerIptv(app, env = process.env) {
     return [{ ...base, name:'PRO TV HD (1080p)', url:proTvAlternate }];
   }
 
+  // Strict single-source mode: the Romanian public playlist is the only channel source.
+  // Ignore all legacy Render environment lists (manual, extra, radio and test channels).
   async function combinedChannels() {
-    const manual = playlistData(env).filter(c => !isDigiSport123(c));
-    // Preserve the saved configurations but hide Digi Sport 1-3 in admin and players.
-    const added = (env.IPTV_EXTRA_CHANNELS_JSON
-      ? playlistData({ IPTV_CHANNELS_JSON: env.IPTV_EXTRA_CHANNELS_JSON })
-      : []).filter(c => !isDigiSport123(c));
-    const extraRadio = (env.IPTV_CARLO_CHANNELS_JSON
-      ? playlistData({ IPTV_CHANNELS_JSON: env.IPTV_CARLO_CHANNELS_JSON })
-      : []).filter(c => !isDigiSport123(c));
-    const digiSportTest = (env.IPTV_DIGISPORT_TEST_JSON
-      ? playlistData({ IPTV_CHANNELS_JSON: env.IPTV_DIGISPORT_TEST_JSON })
-      : []).filter(c => !isDigiSport123(c));
-    const imported = await getRomanianChannels(importEnabled);
-    const seen = new Set();
-    const distinct = (items) => items.filter(c => {
-      const key = c.tvgId
-        ? 'id:' + c.tvgId.toLowerCase() + ':' + c.url
-        : 'name:' + c.name.toLowerCase() + ':' + c.url;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-    const custom = distinct(manual.concat(added, extraRadio, digiSportTest));
-    const importedDistinct = distinct(imported.channels.filter(c => !isDigiSport123(c)));
-    const extra = env.IPTV_PREFER_HIGHEST_RESOLUTION === 'true'
-      ? preferHigherQualityVariants(importedDistinct)
-      : importedDistinct;
-    const proTv = await checkedProTvAlternative(custom.concat(extra));
-    return { manual, added:added.concat(extraRadio,digiSportTest), imported, extra:deduplicateChannels(proTv.concat(extra)), all: pinFavoriteChannels(deduplicateChannels(proTv.concat(custom,extra))) };
+    const imported = await getRomanianChannels(true);
+    const importedDistinct = deduplicateChannels(
+      imported.channels.filter(c => !isDigiSport123(c))
+    );
+    const all = pinFavoriteChannels(importedDistinct);
+    return { manual: [], added: [], imported, extra: all, all };
   }
 
   function adminOnly(req,res,next) {
