@@ -67,6 +67,9 @@ export function makeM3u(channels) {
 export function pinFavoriteChannels(channels) {
   const patterns = [
     /^bollywood\s*classic(?:\s+(?:hd|fhd|uhd|4k))?$/,
+    /^tvr\s*1(?:\s+(?:hd|fhd|uhd|4k))?$/,
+    /^digi\s*24(?:\s+(?:hd|fhd|uhd|4k))?$/,
+    /^realitatea\s*(?:plus|\+)(?:\s+(?:hd|fhd|uhd|4k))?$/,
     /^taraf\s*tv(?:\s+(?:hd|fhd|uhd|4k))?$/,
     /^national\s*tv(?:\s+(?:hd|fhd|uhd|4k))?$/,
     /^pro\s*tv(?:\s+(?:hd|fhd|uhd|4k))?$/,
