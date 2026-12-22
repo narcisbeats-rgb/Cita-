@@ -1,6 +1,10 @@
 // Public community list. Keep streams direct-to-player: never proxy the video.
-export const ROMANIAN_PLAYLIST_URL = 'https://iptv-org.github.io/iptv/countries/ro.m3u';
-const BACKUP_URL = 'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ro.m3u';
+export const ROMANIAN_PLAYLIST_URL = 'https://raw.githubusercontent.com/DanyAlma/romania-tv/main/romania.m3u';
+const BACKUP_URL = 'https://iptv-org.github.io/iptv/countries/ro.m3u';
+const PRIORITY_CHANNELS = [
+  { name: 'National TV', tvgId: 'NationalTV.ro@SD', url: 'https://hls01ns.antenaplay.ro/hls/national-tv-sd/index.m3u8' },
+  { name: 'Prima TV', tvgId: 'PrimaTV.ro@SD', url: 'https://stream1.1616.ro:1945/prima/livestream/playlist.m3u8' }
+];
 // Verified-working public-channel upgrades only; no premium Digi Sport relays.
 // The source reports resolution in the channel name; playback is still checked
 // separately by our existing health monitor.
@@ -139,8 +143,10 @@ export async function getRomanianChannels(enabled = false) {
     for (const url of [ROMANIAN_PLAYLIST_URL, BACKUP_URL]) {
       try {
         const channels = await download(url);
-        const upgrades = await getQualityUpgrades(channels);
-        snapshot = { channels: upgrades.concat(channels), refreshedAt:new Date().toISOString(), lastError:'', source:url + (upgrades.length ? ' + carloclim-working' : '') };
+        const priority = PRIORITY_CHANNELS.map(c => ({ ...c, group:CATEGORIES.general, logo:'', source:'priority-public' }));
+        const merged = priority.concat(channels);
+        const upgrades = await getQualityUpgrades(merged);
+        snapshot = { channels: upgrades.concat(merged), refreshedAt:new Date().toISOString(), lastError:'', source:url + ' + National TV + Prima TV' + (upgrades.length ? ' + carloclim-working' : '') };
         expiresAt = Date.now() + TTL_MS;
         return snapshot;
       } catch (e) {
