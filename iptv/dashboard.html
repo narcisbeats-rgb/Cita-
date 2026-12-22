@@ -26,7 +26,7 @@ select{width:100%;background:#0c1b2f;color:#fff;border:1px solid #405b7a;border-
 
 </style></head><body><main>
 <h1>📺 Narcis IPTV 2.0</h1>
-<p class="muted">Serverul personal pentru SmartOne pe Samsung. Render găzduiește lista M3U, nu retransmite video.</p>
+<p class="muted">Serverul personal Narcis IPTV pentru SmartOne și SS IPTV. Render găzduiește lista M3U, nu retransmite video.</p>
 <section>
 <h2>1. Conectează SmartOne IPTV</h2>
 <p class="muted">În SmartOne pe TV notează TV MAC; pe pagina SmartOne apasă <b>M3u Playlist</b>, introdu TV MAC și linkul de mai jos. Salvează și dă Reload pe televizor.</p>
@@ -35,6 +35,14 @@ select{width:100%;background:#0c1b2f;color:#fff;border:1px solid #405b7a;border-
 <button id="copyLink">Copiază playlist M3U</button>
 <a class="button secondary" target="_blank" rel="noreferrer" href="https://www.smartone-iptv.com/plugin/smart_one/main_generate">Adaugă la SmartOne</a>
 <p class="muted">În SmartOne apar doar fluxurile M3U8 din lista configurată pe server. Nu publica linkul: conține tokenul privat de acces.</p>
+</section>
+<section>
+<h2>Conectează SS IPTV pe Philips</h2>
+<p class="muted">În aplicația SS IPTV deschide Settings → Content → External playlists → Add. Introdu un nume pentru listă și copiază URL-ul de mai jos, apoi salvează și actualizează lista în televizor.</p>
+<label for="ssIptv">Link privat SS IPTV</label>
+<input id="ssIptv" readonly placeholder="Se încarcă..." autocomplete="off">
+<button id="copySsIptv">Copiază link SS IPTV</button>
+<p class="muted">Linkul conține cheia privată a listei. Nu îl publica și nu îl trimite altor persoane.</p>
 </section>
 <section>
 <h2>Conectează SET IPTV pe Samsung</h2>
@@ -237,6 +245,7 @@ el('refreshHealth').onclick=()=>refreshHealth(true);
 for(const id of ['searchChannels','filterStatus'])
   el(id).addEventListener('input',()=>{render();showImported();renderAdded();});
 el('copyLink').onclick=()=>copy(el('playlist').value);
+el('copySsIptv').onclick=()=>copy(el('ssIptv').value);
 el('copySetIptv').onclick=()=>copy(el('setIptv').value);
 el('copyXtreamServer').onclick=()=>copy(el('xtreamServer').value);
 el('copyXtreamUser').onclick=()=>copy(el('xtreamUser').value);
@@ -319,6 +328,7 @@ try{
   el('totalCount').textContent='('+data.totalChannels+' canale)';
   el('importSource').textContent=(data.importedSource||'IPTV-org România')+(data.importError?' · '+data.importError:'');
   el('playlist').value=data.playlistUrl;
+  el('ssIptv').value=data.ssIptvUrl || '';
   el('setIptv').value=data.setIptvUrl || '';
   el('xtreamServer').value=data.xtreamInfo?.serverUrl||'';
   el('xtreamUser').value=data.xtreamInfo?.username||'';
@@ -327,7 +337,7 @@ try{
     ? 'Xtream configurat · 3 date de conectare disponibile. Parola nu este afișată; o poți copia.'
     : 'Xtream indisponibil: actualizează pagina.';
   render();showImported();renderAdded();
-  status('Gata. Copiază linkul în SmartOne.');
+  status('Gata. Alege linkul pentru aplicația IPTV dorită.');
   await refreshHealth();
   setInterval(()=>refreshHealth(),30000);
 }catch(e){status('Eroare: '+e.message);el('channels').textContent='Verifică variabilele din Render.';}
