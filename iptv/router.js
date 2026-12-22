@@ -197,7 +197,8 @@ export function registerIptv(app, env = process.env) {
     const importedDistinct = deduplicateChannels(
       imported.channels.filter(c => !isDigiSport123(c))
     );
-    const all = pinFavoriteChannels(importedDistinct);
+    const checkedProTv = await checkedProTvAlternative(importedDistinct);
+    const all = pinFavoriteChannels(deduplicateChannels(importedDistinct.concat(checkedProTv)));
     return { manual: [], added: [], imported, extra: all, all };
   }
 
