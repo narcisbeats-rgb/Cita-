@@ -161,9 +161,10 @@ export function registerIptv(app, env = process.env) {
   let proTvProbeUntil = 0;
   let proTvProbePending = null;
   async function checkedProTvAlternative(channels) {
-    const matches = channels.filter(c => /^protv\.ro(?:@.*)?$/i.test(c.tvgId || '') ||
-      /^pro\s*tv(?:\s+(?:hd|fhd))?(?:\s*\(\d{3,4}[pi]\))?$/i.test(c.name || ''));
-    if (!matches.length) return [];
+    const matches = channels.filter(c => /^protv\\.ro(?:@.*)?$/i.test(c.tvgId || '') ||
+      /^pro\\s*tv(?:\\s+(?:hd|fhd))?(?:\\s*\\(\\d{3,4}[pi]\\))?$/i.test(c.name || ''));
+    // Add the public alternative even when the imported/base playlist has no PRO TV row.
+    // It is included only after a metadata-only check confirms the HLS manifest is reachable.
     if (Date.now() >= proTvProbeUntil) {
       if (!proTvProbePending) proTvProbePending = probeStream(proTvAlternate)
         .catch(() => ({state:'unknown'}))
@@ -174,7 +175,12 @@ export function registerIptv(app, env = process.env) {
       await proTvProbePending;
     }
     if (proTvProbe?.state !== 'live') return [];
-    return [{ ...matches[0], name:'PRO TV HD (1080p)', url:proTvAlternate }];
+    const base = matches[0] || {
+      tvgId: 'ProTV.ro',
+      group: '▪●★ Generale ★●▪',
+      logo: ''
+    };
+    return [{ ...base, name:'PRO TV HD (1080p)', url:proTvAlternate }];
   }
 
   async function combinedChannels() {
