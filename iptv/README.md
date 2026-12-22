@@ -3,7 +3,7 @@
 Panou: `https://cita-fd42.onrender.com/iptv` (Basic auth, user `narcis`).
 Playlist: același set de canale este disponibil în două formate M3U:
 - SmartOne / alte playere: URL-ul privat afișat în panou.
-- SS IPTV: `https://cita-fd42.onrender.com/ssiptv.m3u?token=TOKENUL_DIN_RENDER` — introdu URL-ul în SS IPTV → External playlists. Nu publica tokenul.
+- SS IPTV: deschide panoul `/iptv`, copiază linkul din secțiunea **Conectează SS IPTV pe Philips** și introdu-l în SS IPTV → Settings → Content → External playlists → Add. Nu publica linkul privat.
 
 ## Render Environment
 
