@@ -2,6 +2,26 @@
 // Streams stay direct-to-player; this service never proxies video.
 export const ROMANIAN_PLAYLIST_URL = 'https://raw.githubusercontent.com/dmandache/my-iptv-playlist/master/tv.m3u';
 const EXISTING_CORE_PLAYLIST_URL = 'https://raw.githubusercontent.com/Nexonic-Technologies/nexonic-iptv/main/playlists/countries/ro.m3u';
+
+const SUPPLEMENTAL_CHANNELS = [
+  {
+    name: 'Kanal D',
+    tvgId: 'KanalD.ro',
+    logo: 'https://i.imgur.com/15ILp0P.png',
+    url: 'https://stream1.kanald.ro/iphone/knd-live.m3u8',
+    group: CATEGORIES.general,
+    source: 'PublicIPTV'
+  },
+  {
+    name: 'Bollywood Classic',
+    tvgId: 'BollywoodClassic.ro',
+    logo: '',
+    url: 'https://hls02ns.antenaplay.ro/hls/bollywood-sd/index.m3u8',
+    group: CATEGORIES.general,
+    source: 'FreeIPTV'
+  }
+];
+
 const TTL_MS = 30 * 60 * 1000;
 let snapshot = { channels: [], refreshedAt: null, lastError: '', source: '' };
 let expiresAt = 0;
@@ -126,7 +146,8 @@ export async function getRomanianChannels(enabled = false) {
       // Do not import Digi24, TVR or Realitatea Plus from the new list:
       // keep the existing Nexonic entries for those channels instead.
       const channels = communityChannels.filter(c => !isExistingCoreChannel(c.name))
-        .concat(preservedCoreChannels.filter(c => isExistingCoreChannel(c.name)));
+        .concat(preservedCoreChannels.filter(c => isExistingCoreChannel(c.name)))
+        .concat(SUPPLEMENTAL_CHANNELS);
       snapshot = {
         channels,
         refreshedAt: new Date().toISOString(),
