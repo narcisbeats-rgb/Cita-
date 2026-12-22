@@ -161,8 +161,8 @@ export function registerIptv(app, env = process.env) {
   let proTvProbeUntil = 0;
   let proTvProbePending = null;
   async function checkedProTvAlternative(channels) {
-    const matches = channels.filter(c => /^protv\\.ro(?:@.*)?$/i.test(c.tvgId || '') ||
-      /^pro\\s*tv(?:\\s+(?:hd|fhd))?(?:\\s*\\(\\d{3,4}[pi]\\))?$/i.test(c.name || ''));
+    const matches = channels.filter(c => /^protv\.ro(?:@.*)?$/i.test(c.tvgId || '') ||
+      /^pro\s*tv(?:\s+(?:hd|fhd))?(?:\s*\(\d{3,4}[pi]\))?$/i.test(c.name || ''));
     // Add the public alternative even when the imported/base playlist has no PRO TV row.
     // It is included only after a metadata-only check confirms the HLS manifest is reachable.
     if (Date.now() >= proTvProbeUntil) {
