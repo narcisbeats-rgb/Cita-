@@ -272,13 +272,23 @@ export function registerIptv(app, env = process.env) {
       res.json({...healthMonitor.snapshot(all),scan,totalChannels:all.length});
     } catch(e) {res.status(422).json({error:e.message});}
   });
-  async function sendPlaylist(res) {
+  async function sendPlaylist(res, contentType = 'application/vnd.apple.mpegurl; charset=utf-8') {
     try {
-      res.set('Content-Type','application/vnd.apple.mpegurl; charset=utf-8');
+      res.set('Content-Type',contentType);
       const { all } = await combinedChannels();
       res.send(makeM3u(all));
     } catch(e) {res.status(422).send(e.message);}
   }
+  // SS IPTV accepts a standard M3U URL; keep the same authorized channel set,
+  // but serve the MIME type commonly used by SS IPTV external playlists.
+  app.get('/ssiptv.m3u',async (req,res) => {
+    privateHeaders(res);
+    if (!configured) return res.status(503).send('IPTV neconfigurat');
+    if (typeof req.query.token !== 'string' || !secureEqual(req.query.token,playlistToken)) {
+      return res.status(403).send('Token incorect');
+    }
+    await sendPlaylist(res, 'audio/x-mpegurl; charset=utf-8');
+  });
   app.get('/iptv/playlist.m3u',async (req,res) => {
     privateHeaders(res);
     if (!configured) return res.status(503).send('IPTV neconfigurat');
