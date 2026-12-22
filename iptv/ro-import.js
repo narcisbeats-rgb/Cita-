@@ -1,5 +1,5 @@
 // Public community list. Keep streams direct-to-player: never proxy the video.
-export const ROMANIAN_PLAYLIST_URL = 'https://raw.githubusercontent.com/DanyAlma/romania-tv/main/romania.m3u';
+export const ROMANIAN_PLAYLIST_URL = 'https://DuckKota.github.io/iptv/playlists/country/ro.m3u';
 const BACKUP_URL = 'https://iptv-org.github.io/iptv/countries/ro.m3u';
 const PRIORITY_CHANNELS = [
   { name: 'National TV', tvgId: 'NationalTV.ro@SD', url: 'https://hls01ns.antenaplay.ro/hls/national-tv-sd/index.m3u8' },
