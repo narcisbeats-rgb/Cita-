@@ -72,8 +72,14 @@ const routes = new Map();
 const app={get(path,...handlers){routes.set(path,handlers);}};
 const env={IPTV_ADMIN_PASSWORD:'A-strong-test-password-123',IPTV_PLAYLIST_TOKEN:'a-strong-test-token-12345678901234',PUBLIC_BASE_URL:'https://example.org/'};
 registerIptv(app,env);
-assert.equal(routes.size,8);
+assert.equal(routes.size,9);
 function res(){return {code:200,headers:{},body:'',set(k,v){this.headers[k]=v;return this;},status(n){this.code=n;return this;},send(v){this.body=v;return this;},json(v){this.body=v;return this;}};}
+const ssPlaylist=routes.get('/ssiptv.m3u')[0];
+let ssResponse=res();
+await ssPlaylist({query:{token:env.IPTV_PLAYLIST_TOKEN}},ssResponse);
+assert.equal(ssResponse.code,200);
+assert.equal(ssResponse.headers['Content-Type'],'audio/x-mpegurl; charset=utf-8');
+assert.match(ssResponse.body,/^#EXTM3U\\n/);
 const getPlaylist=routes.get('/iptv/playlist.m3u')[0];
 let response=res();
 await getPlaylist({query:{token:'incorrect'}},response);
