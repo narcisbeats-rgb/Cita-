@@ -66,6 +66,7 @@ export function makeM3u(channels) {
 // requested channel, leaving every other stream and alternate in its old order.
 export function pinFavoriteChannels(channels) {
   const patterns = [
+    /^bollywood\s*classic(?:\s+(?:hd|fhd|uhd|4k))?$/,
     /^pro\s*tv(?:\s+(?:hd|fhd|uhd|4k))?$/,
     /^antena\s*1(?:\s+(?:hd|fhd|uhd|4k))?$/,
     /^antena\s*3(?:\s+cnn)?(?:\s+(?:hd|fhd|uhd|4k))?$/,
