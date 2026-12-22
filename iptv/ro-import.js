@@ -1,6 +1,7 @@
-// Public community list. Keep streams direct-to-player: never proxy the video.
-// Single-source import: Nexonic Romania playlist only; no previous feeds.
-export const ROMANIAN_PLAYLIST_URL = 'https://raw.githubusercontent.com/Nexonic-Technologies/nexonic-iptv/main/playlists/countries/ro.m3u';
+// Public Romanian community playlist plus the already-used core channels from Nexonic.
+// Streams stay direct-to-player; this service never proxies video.
+export const ROMANIAN_PLAYLIST_URL = 'https://raw.githubusercontent.com/hmlendea/iptv-playlist/master/ro.m3u';
+const EXISTING_CORE_PLAYLIST_URL = 'https://raw.githubusercontent.com/Nexonic-Technologies/nexonic-iptv/main/playlists/countries/ro.m3u';
 const TTL_MS = 30 * 60 * 1000;
 let snapshot = { channels: [], refreshedAt: null, lastError: '', source: '' };
 let expiresAt = 0;
@@ -43,12 +44,15 @@ export function categoryForRomanianChannel(name, originalGroup = '') {
   return CATEGORIES.general;
 }
 
-function keepRomanianChannel(name) {
-  const s = String(name || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\s+/g,' ').trim();
-  return /\\bdigi\\s*24\\b/.test(s) || /^tvr(?:\\s|$|[-.])/.test(s) || /\\brealitatea\\s*plus\\b/.test(s);
+function isExistingCoreChannel(name) {
+  const s = String(name || '').normalize('NFD')
+    .replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/\\s+/g, ' ').trim();
+  return /\\bdigi\\s*24\\b/.test(s) ||
+    /^tvr(?:\\b|[-.])/.test(s) ||
+    /\\brealitatea\\s*plus\\b/.test(s);
 }
 
-export function parseRomanianPlaylist(text) {
+export function parseRomanianPlaylist(text, source = 'Community') {
   const rows = String(text).split(/\r?\n/);
   const output = [];
   let current = null;
@@ -77,7 +81,7 @@ export function parseRomanianPlaylist(text) {
           tvgId: current.tvgId,
           logo: current.logo,
           group: categoryForRomanianChannel(current.name,current.originalGroup),
-          source: 'Nexonic'
+          source
         });
       }
       current = null;
@@ -85,7 +89,7 @@ export function parseRomanianPlaylist(text) {
     }
   }
   const seen = new Set();
-  return output.filter(c => keepRomanianChannel(c.name)).filter(c => {
+  return output.filter(c => {
     const key = c.name.toLowerCase() + '\x00' + c.url;
     if (seen.has(key)) return false;
     seen.add(key);
@@ -93,7 +97,7 @@ export function parseRomanianPlaylist(text) {
   });
 }
 
-async function download(url) {
+async function download(url, source) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 9000);
   timer.unref?.();
@@ -103,7 +107,7 @@ async function download(url) {
     if (Number(res.headers.get('content-length') || 0) > 2_000_000) throw new Error('Playlist prea mare');
     const body = await res.text();
     if (body.length > 2_000_000 || !body.startsWith('#EXTM3U')) throw new Error('Playlist M3U invalid');
-    const channels = parseRomanianPlaylist(body);
+    const channels = parseRomanianPlaylist(body, source);
     if (channels.length === 0) throw new Error('Playlist gol');
     return channels;
   } finally { clearTimeout(timer); }
@@ -115,12 +119,19 @@ export async function getRomanianChannels(enabled = false) {
   if (expiresAt > Date.now()) return snapshot;
   pending = (async () => {
     try {
-      const channels = await download(ROMANIAN_PLAYLIST_URL);
+      const [communityChannels, preservedCoreChannels] = await Promise.all([
+        download(ROMANIAN_PLAYLIST_URL, 'hmlendea'),
+        download(EXISTING_CORE_PLAYLIST_URL, 'Nexonic (păstrate)')
+      ]);
+      // Do not import Digi24, TVR or Realitatea Plus from the new list:
+      // keep the existing Nexonic entries for those channels instead.
+      const channels = communityChannels.filter(c => !isExistingCoreChannel(c.name))
+        .concat(preservedCoreChannels.filter(c => isExistingCoreChannel(c.name)));
       snapshot = {
         channels,
         refreshedAt: new Date().toISOString(),
         lastError: '',
-        source: ROMANIAN_PLAYLIST_URL
+        source: ROMANIAN_PLAYLIST_URL + ' + canale existente păstrate din Nexonic'
       };
       expiresAt = Date.now() + TTL_MS;
       return snapshot;
