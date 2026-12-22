@@ -1,7 +1,9 @@
-# Narcis IPTV pentru SmartOne (în același serviciu Cita-)
+# Narcis IPTV pentru SmartOne și SS IPTV (în același serviciu Cita-)
 
 Panou: `https://cita-fd42.onrender.com/iptv` (Basic auth, user `narcis`).
-Playlist: afișat în panou; folosește-l în SmartOne la tabul **M3u Playlist**, nu Xtream.
+Playlist: același set de canale este disponibil în două formate M3U:
+- SmartOne / alte playere: URL-ul privat afișat în panou.
+- SS IPTV: `https://cita-fd42.onrender.com/ssiptv.m3u?token=TOKENUL_DIN_RENDER` — introdu URL-ul în SS IPTV → External playlists. Nu publica tokenul.
 
 ## Render Environment
 
@@ -34,7 +36,7 @@ Nu a fost adăugat niciun server, abonament, nouă dependență npm sau o bază 
 
 ## Narcis IPTV 2.0 — monitorizare, status și deduplicare
 
-Totul rulează în **același** Render web service cu aplicația de traducere.
+Totul rulează în **același** Render web service cu aplicația de traducere. Ruta `/ssiptv.m3u` servește lista autorizată și pentru SS IPTV, cu MIME `audio/x-mpegurl`; nu creează canale noi și nu schimbă sursele video.
 Nu se creează al doilea serviciu, bază de date, disk sau Render Cron Job.
 Nu sunt necesare dependințe npm noi și nu se retransmite video.
 
