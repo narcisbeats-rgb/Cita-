@@ -184,7 +184,8 @@ export function registerIptv(app, env = process.env) {
     }
     // Reuse the last known result while a refresh is running. On a cold start,
     // the alternate appears on the next playlist refresh if the probe succeeds.
-    if (proTvProbe?.state !== 'live') return [];
+    // Keep PRO TV visible even when the metadata probe is inconclusive;
+    // upstream playback is tested by the user in the IPTV app.
     const base = matches[0] || {
       tvgId: 'ProTV.ro',
       group: '▪●★ Generale ★●▪',
