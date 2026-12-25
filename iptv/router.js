@@ -163,13 +163,13 @@ export function registerIptv(app, env = process.env) {
 
   // PRO TV: use the alternative public CDN endpoint only after a successful
   // metadata-only probe. No credentials, proxy, or access-control bypass.
-  const proTvAlternate = 'http://89.38.8.131:39532';
+  const proTvAlternate = 'http://91.235.165.117:8001/play/a08s/index.m3u8';
   let proTvProbe = null;
   let proTvProbeUntil = 0;
   let proTvProbePending = null;
   async function checkedProTvAlternative(channels) {
-    const matches = channels.filter(c => /^protv\\.ro(?:@.*)?$/i.test(c.tvgId || '') ||
-      /^pro\\s*tv(?:\\s+(?:hd|fhd))?(?:\\s*\\(\\d{3,4}[pi]\\))?$/i.test(c.name || ''));
+    const matches = channels.filter(c => /^protv\.ro(?:@.*)?$/i.test(c.tvgId || '') ||
+      /^pro\s*tv(?:\s+(?:hd|fhd))?(?:\s*\(\d{3,4}[pi]\))?$/i.test(c.name || ''));
     // Probe the optional alternative in the background. Playlist/API requests must
     // never wait for an upstream DNS/TLS/HLS check that can take several seconds.
     if (Date.now() >= proTvProbeUntil && !proTvProbePending) {
@@ -198,7 +198,9 @@ export function registerIptv(app, env = process.env) {
   async function combinedChannels() {
     const imported = await getRomanianChannels(true);
     const importedDistinct = deduplicateChannels(
-      imported.channels.filter(c => !isDigiSport123(c))
+      imported.channels.filter(c => !isDigiSport123(c) &&
+        !(/^protv\.ro(?:@.*)?$/i.test(c.tvgId || '') ||
+          /^pro\s*tv(?:\s+(?:hd|fhd))?(?:\s*\(\d{3,4}[pi]\))?$/i.test(c.name || '')))
     );
     const checkedProTv = await checkedProTvAlternative(importedDistinct);
     const all = pinFavoriteChannels(deduplicateChannels(importedDistinct.concat(checkedProTv)));
