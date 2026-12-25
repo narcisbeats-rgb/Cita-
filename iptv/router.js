@@ -163,7 +163,7 @@ export function registerIptv(app, env = process.env) {
 
   // PRO TV: use the alternative public CDN endpoint only after a successful
   // metadata-only probe. No credentials, proxy, or access-control bypass.
-  const proTvAlternate = 'https://cmero-ott-live.ssl.cdn.cra.cz/channels/cme-ro-protv/playlist/rum/live_fullhd.m3u8';
+  const proTvAlternate = 'http://89.38.8.131:39532';
   let proTvProbe = null;
   let proTvProbeUntil = 0;
   let proTvProbePending = null;
